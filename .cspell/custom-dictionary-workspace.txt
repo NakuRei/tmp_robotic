@@ -1,0 +1,5 @@
+# Custom Dictionary Words
+np.issubdtype
+np.newaxis
+np.unsignedinteger
+scipy.io.wavfile

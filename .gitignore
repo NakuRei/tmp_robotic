@@ -231,3 +231,6 @@ Thumbs.db
 data/
 *.wav
 *.mp3
+
+# Project specifications
+outputs/

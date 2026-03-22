@@ -7,6 +7,7 @@ from .concealment import (
     PitchRepeatConcealment,
     SilenceConcealment,
 )
+from .extractor import ChannelExtractor, SegmentExtractor
 from .gain import GainDb
 from .loss_model import (
     GilbertElliottPacketLoss,
@@ -22,6 +23,7 @@ __all__ = [
     "AudioProcessor",
     "AudioProcessorChain",
     "CarrierWaveform",
+    "ChannelExtractor",
     "ChannelVocoder",
     "GainDb",
     "GilbertElliottPacketLoss",
@@ -31,6 +33,7 @@ __all__ = [
     "PitchRepeatConcealment",
     "RingModulator",
     "SawtoothCarrier",
+    "SegmentExtractor",
     "SegmentProcessor",
     "SilenceConcealment",
     "SineCarrier",

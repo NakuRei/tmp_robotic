@@ -4,7 +4,13 @@ from typing import final, override
 
 from robotic.audio.model import AudioContainer
 
+from ._segment import resolve_segment_sample_bounds, validate_segment_bounds
 from .base import AudioProcessor
+
+__all__ = [
+    "AudioProcessorChain",
+    "SegmentProcessor",
+]
 
 
 @final
@@ -68,15 +74,10 @@ class SegmentProcessor(AudioProcessor):
             If ``start_sec`` is negative, or if ``end_sec`` is not
             greater than ``start_sec`` when provided.
         """
-        if start_sec < 0.0:
-            raise ValueError(
-                f"start_sec must be non-negative, got {start_sec!r}."
-            )
-        if end_sec is not None and end_sec <= start_sec:
-            raise ValueError(
-                f"end_sec must be greater than start_sec, "
-                f"got end_sec={end_sec!r} and start_sec={start_sec!r}."
-            )
+        validate_segment_bounds(
+            start_sec=start_sec,
+            end_sec=end_sec,
+        )
         super().__init__()
         self._processor = processor
         self._start_sec = start_sec
@@ -104,14 +105,10 @@ class SegmentProcessor(AudioProcessor):
             If the inner processor changes the number of samples in the
             segment.
         """
-        sample_rate = audio_container.sample_rate
-        n_samples = audio_container.n_samples
-
-        start = min(round(self._start_sec * sample_rate), n_samples)
-        end = (
-            min(round(self._end_sec * sample_rate), n_samples)
-            if self._end_sec is not None
-            else n_samples
+        start, end = resolve_segment_sample_bounds(
+            audio_container,
+            start_sec=self._start_sec,
+            end_sec=self._end_sec,
         )
 
         if start >= end:
@@ -120,7 +117,7 @@ class SegmentProcessor(AudioProcessor):
 
         segment = AudioContainer(
             signal=audio_container.signal[start:end],
-            sample_rate=sample_rate,
+            sample_rate=audio_container.sample_rate,
         )
         processed_segment = self._processor.process(segment)
 
@@ -135,4 +132,7 @@ class SegmentProcessor(AudioProcessor):
 
         result = audio_container.signal.copy()
         result[start:end] = processed_segment.signal
-        return AudioContainer(signal=result, sample_rate=sample_rate)
+        return AudioContainer(
+            signal=result,
+            sample_rate=audio_container.sample_rate,
+        )

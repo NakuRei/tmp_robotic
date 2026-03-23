@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import robotic
+from robotic.audio.analysis import spectral as spectral_analysis
 
 if TYPE_CHECKING:
     import matplotlib.axes
@@ -79,18 +80,22 @@ class SegmentConfig:
 # Example: compare the first 5 s of channel 0 against seconds 10-15 of ch 1.
 SEGMENTS: list[SegmentConfig] = [
     SegmentConfig(
-        filepath=Path("data/g_08.wav"),
+        filepath=Path(
+            "outputs/compare_continuous_robotic_processors/original.wav"
+        ),
         start_sec=0.0,
-        end_sec=5.0,
+        end_sec=None,
         channel=0,
-        label="g_08 ch0  0-5 s",
+        label="Original",
     ),
     SegmentConfig(
-        filepath=Path("data/g_08.wav"),
-        start_sec=10.0,
-        end_sec=15.0,
+        filepath=Path(
+            "outputs/compare_continuous_robotic_processors/ring_modulator.wav"
+        ),
+        start_sec=0.0,
+        end_sec=None,
         channel=0,
-        label="g_08 ch0  10-15 s",
+        label="Degraded",
     ),
 ]
 
@@ -171,17 +176,11 @@ def compute_spectral_flatness_db(
     flatness_db : np.ndarray
         Spectral flatness in dB, shape ``(n_frames,)``.
     """
-    # librosa returns shape (1, n_frames)
-    flatness: np.ndarray = librosa.feature.spectral_flatness(
-        y=mono_signal,
+    flatness_db = spectral_analysis.spectral_flatness_db_from_signal(
+        mono_signal,
         n_fft=n_fft,
         hop_length=hop_length,
-        power=2.0,
-    )[0]
-
-    # Avoid log(0): librosa already clips internally, but guard explicitly.
-    eps = np.finfo(float).eps
-    flatness_db: np.ndarray = 10.0 * np.log10(np.maximum(flatness, eps))
+    )
 
     n_frames: int = flatness_db.shape[0]
     # Times are relative to the start of the segment (rebased to 0)

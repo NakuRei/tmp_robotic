@@ -3,3 +3,13 @@ np.issubdtype
 np.newaxis
 np.unsignedinteger
 scipy.io.wavfile
+np.finfo
+np.atleast_2d
+figsize
+fontsize
+linestyle
+axhline
+axvline
+figure.suptitle
+fig.suptitle
+inharmonicity
